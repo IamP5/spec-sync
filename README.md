@@ -1,6 +1,6 @@
 # SpecSync
 
-SpecSync is an AI research assistant that turns manufacturer web pages and PDFs into a reviewed vehicle specification catalog, where every accepted value links back to the source lines that support it.
+SpecSync is an AI research assistant for automotive market analysis. It turns manufacturer web pages and PDFs into a reviewed vehicle specification catalog, lets you compare configurations across manufacturers, and links every accepted value back to the source lines that support it.
 
 ![Research evidence panel: each extracted value shows the source term, the cited line range and the exact excerpt, plus the claims dropped because their cited lines did not contain the value](apps/pitch/public/captures/05-evidence.png)
 
