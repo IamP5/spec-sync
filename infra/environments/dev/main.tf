@@ -302,7 +302,7 @@ module "deployer" {
   name              = local.name
   project_id        = var.project_id
   github_repository = var.github_repository
-  pool_id           = "github-${local.env}"
+  pool_id           = "github-${local.env}-2"
 
   impersonable_service_accounts = {
     gateway = google_service_account.gateway.name

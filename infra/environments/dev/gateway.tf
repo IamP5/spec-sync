@@ -43,11 +43,6 @@ resource "google_identity_platform_default_supported_idp_config" "google" {
   depends_on    = [google_identity_platform_config.default]
 }
 
-import {
-  to = google_identity_platform_default_supported_idp_config.google
-  id = "projects/${var.project_id}/defaultSupportedIdpConfigs/google.com"
-}
-
 resource "google_apikeys_key" "identity" {
   name         = "${local.name}-identity"
   display_name = "${local.name} Identity Platform browser authentication"
@@ -93,7 +88,8 @@ resource "google_service_account" "gateway" {
 
 # Token revocation checks only; assigning roles is an operator action.
 resource "google_project_iam_custom_role" "gateway_identity" {
-  role_id     = "specsyncGatewayIdentity${title(local.env)}"
+  # Suffixed because Google reserves a deleted custom role ID for weeks after a destroy.
+  role_id     = "specsyncGatewayIdentity${title(local.env)}2"
   title       = "SpecSync gateway token authentication"
   project     = var.project_id
   permissions = ["firebaseauth.users.get"]
