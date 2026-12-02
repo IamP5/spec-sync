@@ -1,0 +1,33 @@
+architecture-beta
+    service user(internet)[Browser or Expo app]
+    service idp(internet)[Identity Platform]
+
+    group public(cloud)[Public]
+        service gateway(server)[gateway: Hono, verifies ID tokens] in public
+        service web(server)[web: Angular SPA] in public
+
+    group private(cloud)[Private Cloud Run, IAM calls only]
+        service api(server)[api: Spring Boot] in private
+        service ai(server)[ai: Mastra agent, ingestion] in private
+
+    service llm(cloud)[OpenRouter, Vertex AI]
+
+    group data(database)[Data]
+        service sql(database)[Cloud SQL PostgreSQL] in data
+        service neo4j(database)[Neo4j vehicle graph] in data
+
+    user:B --> T:web
+    user:L --> T:gateway
+    gateway:L --> R:idp
+    gateway:B --> T:api
+    gateway:B --> T:ai
+    api:R <--> L:ai
+    ai:R --> L:llm
+    api:B --> T:sql
+    ai:B --> T:neo4j
+
+    align row idp gateway web
+    align row api ai llm
+    align row sql neo4j
+    align column gateway api sql
+    align column user web ai neo4j

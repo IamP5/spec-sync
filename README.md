@@ -21,30 +21,9 @@ Vehicle specifications are spread across manufacturer pages and brochures, use d
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    user(["Browser or Expo app"])
-    web["web<br/>Angular 22 SPA on nginx"]
-    gateway["gateway<br/>Hono, verifies ID tokens"]
-    api["api<br/>Spring Boot 4, Java 25"]
-    ai["ai<br/>Mastra agent and ingestion workflow"]
-    sql[("Cloud SQL<br/>PostgreSQL")]
-    neo4j[("Neo4j AuraDB<br/>vehicle graph")]
-    llm["OpenRouter models<br/>Vertex AI grounding"]
-    idp["Identity Platform"]
+![SpecSync architecture: the browser or Expo app reaches the public web app and gateway, the gateway calls the private api and ai services, and those use Cloud SQL, Neo4j, and the model providers](docs/readme/architecture.svg)
 
-    user --> web
-    user -- "Bearer ID token" --> gateway
-    gateway -- "verify token" --> idp
-    gateway -- "/api" --> api
-    gateway -- "/ai (AG-UI stream)" --> ai
-    api --> sql
-    api -- "ingestion jobs" --> ai
-    ai -- "catalog reads" --> api
-    ai -- "chat memory" --> sql
-    ai --> neo4j
-    ai --> llm
-```
+The client sends a bearer ID token to the gateway, which verifies it with Identity Platform. The gateway forwards `/api` to the API and `/ai` to the AI service as an AG-UI stream. The API sends ingestion jobs to the AI service, and the AI service reads the catalog through the API. The AI service also keeps chat memory in Cloud SQL. The diagram source is [`docs/readme/architecture.mmd`](docs/readme/architecture.mmd), rendered with [Pele](https://pele.run).
 
 The `api` and `ai` services use internal ingress and accept only Cloud Run IAM calls. [`infra/README.md`](infra/README.md) has the full topology and [`apps/gateway/README.md`](apps/gateway/README.md) has the authentication flow.
 
